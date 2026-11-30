@@ -3,8 +3,6 @@
 Entorno interactivo de trazo de primitivas, transformaciones geométricas matriciales y algoritmos de recorte.
 Proyecto final de **Graficación por Computadora**, ESCOM-IPN, grupo 6CV3, agosto-diciembre 2026.
 
-**Demo en línea:** https://fern4nd0-rc.github.io/AutoCAD2_ComputoGrafico/
-
 ## Descripción
 
 GrafiCAD 2D es una aplicación web para aprender y experimentar con los fundamentos de la graficación 2D.
