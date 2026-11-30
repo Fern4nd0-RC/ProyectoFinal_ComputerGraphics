@@ -177,13 +177,6 @@ Publicado desde `main` / raíz (*Settings → Pages → Deploy from a branch*). 
 | Enter | Cerrar polígono |
 | Esc | Cancelar el trazo en curso |
 
-## Uso de herramientas de IA
-
-Se utilizó **Claude (Anthropic)** como asistente durante el desarrollo: propuesta de la estructura MVC,
-generación de borradores de código y pruebas, y redacción de la guía técnica. Todo el código fue revisado,
-probado y adaptado por el autor, quien puede explicar cada módulo. El detalle de qué partes se apoyaron
-en IA y cuáles son contribución original está en la sección *Uso de Herramientas de IA* del documento técnico.
-
 ## Créditos de terceros
 
 - [Bootstrap 5.3](https://getbootstrap.com) y [Bootstrap Icons 1.13](https://icons.getbootstrap.com), licencia MIT (ver `vendor/*/LICENSE`).
