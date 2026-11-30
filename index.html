@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrafiCAD 2D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="bg-body-tertiary">
+
+  <!-- ===================== Barra de navegación (NavbarView) ===================== -->
+  <nav class="navbar navbar-expand bg-dark border-bottom border-body" data-bs-theme="dark">
+    <div class="container-fluid">
+      <span class="navbar-brand d-flex align-items-center gap-2">
+        <i class="bi bi-bounding-box-circles text-primary"></i>
+        <span>GrafiCAD <span class="text-primary fw-semibold">2D</span></span>
+        <small class="text-secondary d-none d-md-inline fs-6 ms-2">Graficación por Computadora · ESCOM</small>
+      </span>
+      <div class="d-flex gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Historial">
+          <button id="btn-undo" class="btn btn-outline-light" title="Deshacer (Ctrl+Z)">
+            <i class="bi bi-arrow-counterclockwise"></i><span class="d-none d-lg-inline ms-1">Deshacer</span>
+          </button>
+          <button id="btn-redo" class="btn btn-outline-light" title="Rehacer (Ctrl+Y)">
+            <i class="bi bi-arrow-clockwise"></i><span class="d-none d-lg-inline ms-1">Rehacer</span>
+          </button>
+        </div>
+        <button id="btn-clear" class="btn btn-sm btn-outline-danger" title="Limpiar escena">
+          <i class="bi bi-trash3"></i><span class="d-none d-lg-inline ms-1">Limpiar</span>
+        </button>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                  aria-expanded="false" title="Exportar la escena">
+            <i class="bi bi-download"></i><span class="d-none d-lg-inline ms-1">Exportar</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><button class="dropdown-item" type="button" id="btn-export-png">
+              <i class="bi bi-filetype-png me-2"></i>Imagen PNG</button></li>
+            <li><button class="dropdown-item" type="button" id="btn-export-svg">
+              <i class="bi bi-filetype-svg me-2"></i>Vectorial SVG</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid py-3">
+    <div class="row g-3">
+
+      <!-- ===================== Panel izquierdo (SidebarView) ===================== -->
+      <aside class="col-12 col-md-4 col-xl-2 d-flex flex-column gap-3">
+
+        <div class="card shadow-sm">
+          <div class="card-header small text-uppercase fw-semibold text-body-secondary">
+            <i class="bi bi-tools me-1"></i>Herramientas
+          </div>
+          <div class="card-body">
+            <div class="btn-group-vertical w-100" id="toolbar" role="group" aria-label="Herramientas de trazo">
+              <input type="radio" class="btn-check" name="tool" id="tool-select" value="select" checked>
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 text-start" for="tool-select">
+                <i class="bi bi-cursor"></i><span class="flex-grow-1">Seleccionar</span><kbd class="small">V</kbd>
+              </label>
+              <input type="radio" class="btn-check" name="tool" id="tool-line" value="line">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 text-start" for="tool-line">
+                <i class="bi bi-slash-lg"></i><span class="flex-grow-1">Línea · Bresenham</span><kbd class="small">L</kbd>
+              </label>
+              <input type="radio" class="btn-check" name="tool" id="tool-circle" value="circle">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 text-start" for="tool-circle">
+                <i class="bi bi-circle"></i><span class="flex-grow-1">Círculo · Punto medio</span><kbd class="small">C</kbd>
+              </label>
+              <input type="radio" class="btn-check" name="tool" id="tool-rect" value="rect">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 text-start" for="tool-rect">
+                <i class="bi bi-square"></i><span class="flex-grow-1">Rectángulo</span><kbd class="small">R</kbd>
+              </label>
+              <input type="radio" class="btn-check" name="tool" id="tool-polygon" value="polygon">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 text-start" for="tool-polygon">
+                <i class="bi bi-pentagon"></i><span class="flex-grow-1">Polígono</span><kbd class="small">P</kbd>
+              </label>
+              <input type="radio" class="btn-check" name="tool" id="tool-fill" value="fill">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 text-start" for="tool-fill">
+                <i class="bi bi-paint-bucket"></i><span class="flex-grow-1">Relleno · Flood Fill</span><kbd class="small">F</kbd>
+              </label>
+              <input type="radio" class="btn-check" name="tool" id="tool-clip" value="clip">
+              <label class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 text-start" for="tool-clip">
+                <i class="bi bi-crop"></i><span class="flex-grow-1">Ventana de recorte</span><kbd class="small">W</kbd>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header small text-uppercase fw-semibold text-body-secondary">
+            <i class="bi bi-palette me-1"></i>Color
+          </div>
+          <div class="card-body vstack gap-2">
+            <div class="d-flex align-items-center justify-content-between">
+              <label for="stroke-color" class="form-label mb-0 small">Trazo</label>
+              <input type="color" class="form-control form-control-color" id="stroke-color" value="#1f2937">
+            </div>
+            <div class="d-flex align-items-center justify-content-between">
+              <label for="fill-color" class="form-label mb-0 small">Relleno</label>
+              <input type="color" class="form-control form-control-color" id="fill-color" value="#60a5fa">
+            </div>
+            <hr class="my-1">
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="small fw-semibold">Editar en HSL</span>
+              <div class="btn-group btn-group-sm" role="group" id="hsl-target" aria-label="Color a editar">
+                <input type="radio" class="btn-check" name="hsl-target" id="hsl-target-stroke" value="strokeColor" checked>
+                <label class="btn btn-outline-secondary" for="hsl-target-stroke">Trazo</label>
+                <input type="radio" class="btn-check" name="hsl-target" id="hsl-target-fill" value="fillColor">
+                <label class="btn btn-outline-secondary" for="hsl-target-fill">Relleno</label>
+              </div>
+            </div>
+            <div id="hsl-controls">
+              <label class="form-label small mb-0 d-flex justify-content-between" for="hsl-h">H · tono <span class="font-monospace" id="hsl-h-out"></span></label>
+              <input type="range" class="form-range hsl-range" id="hsl-h" min="0" max="359" step="1">
+              <label class="form-label small mb-0 d-flex justify-content-between" for="hsl-s">S · saturación <span class="font-monospace" id="hsl-s-out"></span></label>
+              <input type="range" class="form-range hsl-range" id="hsl-s" min="0" max="100" step="1">
+              <label class="form-label small mb-0 d-flex justify-content-between" for="hsl-l">L · luminosidad <span class="font-monospace" id="hsl-l-out"></span></label>
+              <input type="range" class="form-range hsl-range" id="hsl-l" min="0" max="100" step="1">
+            </div>
+            <div class="small font-monospace text-body-secondary" id="color-readout"></div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header small text-uppercase fw-semibold text-body-secondary">
+            <i class="bi bi-eye me-1"></i>Vista
+          </div>
+          <div class="card-body vstack gap-2">
+            <div class="input-group input-group-sm">
+              <label class="input-group-text" for="pixel-size">Tamaño de píxel</label>
+              <select class="form-select" id="pixel-size">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="4" selected>4</option>
+                <option value="8">8</option>
+              </select>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="show-grid" checked>
+              <label class="form-check-label small" for="show-grid">Cuadrícula de píxeles</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="show-axes" checked>
+              <label class="form-check-label small" for="show-axes">Ejes cartesianos</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header small text-uppercase fw-semibold text-body-secondary d-flex justify-content-between">
+            <span><i class="bi bi-layers me-1"></i>Figuras</span>
+            <span class="badge text-bg-secondary" id="shape-count">0</span>
+          </div>
+          <ul class="list-group list-group-flush shape-list" id="shape-list"></ul>
+        </div>
+      </aside>
+
+      <!-- ===================== Lienzo (CanvasView + StatusView) ===================== -->
+      <section class="col-12 col-md-8 col-xl-7">
+        <div class="card shadow-sm">
+          <div class="card-body p-2 bg-body-secondary">
+            <canvas id="canvas" class="d-block w-100 bg-white rounded border"></canvas>
+          </div>
+          <div class="card-footer d-flex flex-wrap align-items-center gap-2 small">
+            <span class="badge text-bg-light border font-monospace" id="status-coords">x: 0, y: 0</span>
+            <span class="text-body-secondary flex-grow-1" id="status-hint"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== Panel derecho (PropertiesView) ===================== -->
+      <aside class="col-12 col-xl-3 d-flex flex-column gap-3">
+
+        <div class="card shadow-sm">
+          <div class="card-header small text-uppercase fw-semibold text-body-secondary">
+            <i class="bi bi-arrows-move me-1"></i>Transformaciones
+          </div>
+          <div class="card-body pb-2">
+            <div class="small text-body-secondary mb-1">Figura: <span class="fw-semibold text-body" id="selected-name">ninguna</span></div>
+            <div class="input-group input-group-sm mb-1">
+              <span class="input-group-text">Pivote</span>
+              <span class="input-group-text">px</span>
+              <input type="number" class="form-control" id="t-px" value="0" step="1">
+              <span class="input-group-text">py</span>
+              <input type="number" class="form-control" id="t-py" value="0" step="1">
+            </div>
+            <button type="button" class="btn btn-link btn-sm p-0" id="btn-centroid">
+              <i class="bi bi-bullseye"></i> Usar centroide de la figura
+            </button>
+          </div>
+
+          <div class="accordion accordion-flush border-top" id="transform-accordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button py-2" type="button" data-bs-toggle="collapse" data-bs-target="#acc-translate">
+                  <i class="bi bi-arrows-move me-2"></i>Traslación
+                </button>
+              </h2>
+              <div id="acc-translate" class="accordion-collapse collapse show" data-bs-parent="#transform-accordion">
+                <div class="accordion-body vstack gap-2">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">dx</span><input type="number" class="form-control" id="t-dx" value="10">
+                    <span class="input-group-text">dy</span><input type="number" class="form-control" id="t-dy" value="0">
+                  </div>
+                  <button class="btn btn-sm btn-primary" data-op="translate">Aplicar traslación</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#acc-rotate">
+                  <i class="bi bi-arrow-repeat me-2"></i>Rotación
+                </button>
+              </h2>
+              <div id="acc-rotate" class="accordion-collapse collapse" data-bs-parent="#transform-accordion">
+                <div class="accordion-body vstack gap-2">
+                  <label for="t-theta" class="form-label small mb-0 d-flex justify-content-between">
+                    Ángulo θ <span class="badge text-bg-primary" id="t-theta-out">30°</span>
+                  </label>
+                  <input type="range" class="form-range" id="t-theta" min="-180" max="180" value="30">
+                  <button class="btn btn-sm btn-primary" data-op="rotate">Rotar sobre el pivote</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#acc-scale">
+                  <i class="bi bi-arrows-angle-expand me-2"></i>Escalado
+                </button>
+              </h2>
+              <div id="acc-scale" class="accordion-collapse collapse" data-bs-parent="#transform-accordion">
+                <div class="accordion-body vstack gap-2">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">sx</span><input type="number" class="form-control" id="t-sx" value="1.5" step="0.1">
+                    <span class="input-group-text">sy</span><input type="number" class="form-control" id="t-sy" value="1.5" step="0.1">
+                  </div>
+                  <button class="btn btn-sm btn-primary" data-op="scale">Escalar sobre el pivote</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#acc-reflect">
+                  <i class="bi bi-symmetry-vertical me-2"></i>Reflexión
+                </button>
+              </h2>
+              <div id="acc-reflect" class="accordion-collapse collapse" data-bs-parent="#transform-accordion">
+                <div class="accordion-body vstack gap-2">
+                  <select class="form-select form-select-sm" id="t-axis">
+                    <option value="x">Respecto al eje X</option>
+                    <option value="y">Respecto al eje Y</option>
+                    <option value="origin">Respecto al origen</option>
+                    <option value="y=x">Respecto a la recta y = x</option>
+                  </select>
+                  <button class="btn btn-sm btn-primary" data-op="reflect">Reflejar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header small text-uppercase fw-semibold text-body-secondary">
+            <i class="bi bi-grid-3x3 me-1"></i>Inspector de matrices
+          </div>
+          <div class="card-body" id="matrix-inspector"></div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header small text-uppercase fw-semibold text-body-secondary">
+            <i class="bi bi-crop me-1"></i>Recorte · Cohen-Sutherland
+          </div>
+          <form class="card-body vstack gap-2" id="clip-form">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="clip-enabled">
+              <label class="form-check-label small" for="clip-enabled">Activar ventana de recorte</label>
+            </div>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">x</span>
+              <input type="number" class="form-control" id="clip-xmin" placeholder="mín">
+              <input type="number" class="form-control" id="clip-xmax" placeholder="máx">
+            </div>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">y</span>
+              <input type="number" class="form-control" id="clip-ymin" placeholder="mín">
+              <input type="number" class="form-control" id="clip-ymax" placeholder="máx">
+            </div>
+            <div class="form-text mt-0">También puedes dibujarla con la herramienta <i class="bi bi-crop"></i> (W).</div>
+          </form>
+          <div class="card-body border-top pt-2" id="clip-report"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Notificaciones (StatusView) -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container"></div>
+
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* Ajustes propios sobre Bootstrap. Todo lo demás usa clases utilitarias. */
+
+#canvas {
+  cursor: crosshair;
+  image-rendering: pixelated;
+  aspect-ratio: 960 / 600;
+}
+
+.shape-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.shape-list .list-group-item { cursor: pointer; }
+
+.shape-list .swatch {
+  width: .75rem;
+  height: .75rem;
+  border-radius: .2rem;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, .15);
+}
+
+.matrix {
+  font-family: var(--bs-font-monospace);
+  font-size: .8rem;
+  border-left: 2px solid var(--bs-body-color);
+  border-right: 2px solid var(--bs-body-color);
+  border-radius: .25rem;
+}
+.matrix td { padding: .1rem .6rem; text-align: right; }
+
+.accordion-button:not(.collapsed) { font-weight: 500; }
+
+#toolbar kbd {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  opacity: .55;
+  padding: 0 .3rem;
+}
+
+/* Deslizadores HSL: el fondo muestra el recorrido de cada componente */
+.hsl-range { height: 1.25rem; }
+.hsl-range::-webkit-slider-runnable-track { background: var(--track, var(--bs-secondary-bg)); height: .5rem; border-radius: 1rem; }
+.hsl-range::-moz-range-track { background: var(--track, var(--bs-secondary-bg)); height: .5rem; border-radius: 1rem; }
+#hsl-h { --track: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }

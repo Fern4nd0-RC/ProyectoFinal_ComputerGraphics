@@ -1,0 +1,15 @@
+{
+  "name": "graficad-2d",
+  "version": "0.1.0",
+  "description": "Entorno interactivo de trazo de primitivas, transformaciones matriciales y recorte — Graficación por Computadora, ESCOM-IPN",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "npx --yes serve . -l 5173",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
